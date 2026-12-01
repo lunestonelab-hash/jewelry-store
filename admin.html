@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Керування магазином</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Мій магазин</a>
+    <nav><a href="index.html">Переглянути сайт</a></nav>
+    <button id="logout-button" class="secondary-button hidden" type="button">Вийти</button>
+  </header>
+  <main class="admin-main">
+    <section id="login-panel" class="panel narrow">
+      <h1>Вхід до панелі керування</h1>
+      <p class="muted">Увійдіть за email і паролем адміністратора.</p>
+      <form id="login-form" class="stack">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit">Увійти</button>
+        <p id="login-message" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="admin-heading"><div><p class="eyebrow">Адміністрування</p><h1>Товари</h1></div><button id="new-product-button" class="primary-button" type="button">+ Додати товар</button></div>
+      <section class="panel">
+        <form id="product-form" class="stack hidden">
+          <h2 id="product-form-title">Новий товар</h2>
+          <input type="hidden" name="id">
+          <label>Назва товару<input name="name" maxlength="120" required></label>
+          <label>Опис<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+          <div class="form-grid">
+            <label>Ціна, грн<input name="price" type="number" min="0" step="1" required></label>
+            <label>Категорія<input name="category" maxlength="80" placeholder="Наприклад, намиста"></label>
+          </div>
+          <label>Фотографія<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <p class="muted small">Формати JPG, PNG або WebP. Рекомендовано до 5 МБ.</p>
+          <label class="checkbox-label"><input name="available" type="checkbox" checked> Є в наявності</label>
+          <div class="button-row"><button class="primary-button" type="submit">Зберегти товар</button><button id="cancel-edit" class="secondary-button" type="button">Скасувати</button></div>
+          <p id="product-message" class="message" role="status"></p>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Каталог</h2>
+        <div id="admin-products"><p class="muted">Завантаження…</p></div>
+      </section>
+      <section class="panel">
+        <h2>Замовлення</h2>
+        <p class="muted small">Тут відображатимуться замовлення, які покупці надсилають через сайт.</p>
+        <div id="admin-orders"><p class="muted">Завантаження…</p></div>
+      </section>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

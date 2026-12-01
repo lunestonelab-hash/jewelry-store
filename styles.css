@@ -3,7 +3,16 @@
 body { margin: 0; line-height: 1.5; }
 a { color: inherit; }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px max(5vw, 20px); border-bottom: 1px solid #e5e5e5; }
-.brand { font-weight: 700; text-decoration: none; }
+.brand {
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: .22em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
 nav { display: flex; gap: 20px; }
 nav a, .cart-link { text-decoration: none; }
 .cart-link { border: 1px solid #222; border-radius: 5px; padding: 8px 12px; }
@@ -111,4 +120,8 @@ footer { padding: 24px 5%; border-top: 1px solid #e5e5e5; color: #666; text-alig
 @media (max-width: 650px) {
   .site-header { align-items: center; }
   .site-header nav { order: initial; width: auto; flex-wrap: wrap; gap: 14px; }
+}
+
+@media (max-width: 650px) {
+  .brand { font-size: 29px; letter-spacing: .16em; }
 }

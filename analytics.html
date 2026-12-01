@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUNÉ | Аналітика</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="LUNÉ, на сайт">LUNÉ</a>
+    <nav aria-label="Навігація адмін-панелі">
+      <a href="admin.html">Товари</a>
+      <a href="orders.html">Замовлення</a>
+      <a href="analytics.html" aria-current="page">Аналітика</a>
+      <a href="index.html">Переглянути сайт</a>
+    </nav>
+    <button id="logout-button" class="secondary-button hidden" type="button">Вийти</button>
+  </header>
+
+  <main class="admin-main analytics-main">
+    <section id="login-panel" class="panel narrow">
+      <h1>Вхід до панелі керування</h1>
+      <p class="muted">Увійдіть за email і паролем адміністратора.</p>
+      <form id="login-form" class="stack">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit">Увійти</button>
+        <p id="login-message" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="admin-heading analytics-heading">
+        <div><p class="eyebrow">Адміністрування LUNÉ</p><h1>Аналітика</h1><p class="muted">Показники продажів за даними оформлених замовлень.</p></div>
+        <div class="analytics-controls">
+          <label>Період
+            <select id="period-filter">
+              <option value="7">Останні 7 днів</option>
+              <option value="30" selected>Останні 30 днів</option>
+              <option value="month">Поточний місяць</option>
+              <option value="all">Увесь час</option>
+            </select>
+          </label>
+          <button id="refresh-analytics" class="secondary-button" type="button">Оновити</button>
+        </div>
+      </div>
+
+      <p id="analytics-message" class="message" role="status"></p>
+
+      <section class="metrics-grid" aria-label="Основні показники">
+        <article class="metric-card"><span>Виторг</span><strong id="metric-revenue">—</strong><small>Підтверджені, відправлені та виконані замовлення</small></article>
+        <article class="metric-card"><span>Замовлення</span><strong id="metric-orders">—</strong><small>Без скасованих</small></article>
+        <article class="metric-card"><span>Середній чек</span><strong id="metric-average">—</strong><small>За нескасованими замовленнями</small></article>
+        <article class="metric-card"><span>Продано прикрас</span><strong id="metric-items">—</strong><small>Кількість одиниць у нескасованих замовленнях</small></article>
+      </section>
+
+      <section class="analytics-panels">
+        <article class="panel analytics-panel">
+          <div class="panel-heading"><div><h2>Динаміка виторгу</h2><p class="muted">За датою оформлення замовлень</p></div></div>
+          <div id="revenue-chart" class="chart-area"><p class="muted">Завантаження…</p></div>
+        </article>
+        <article class="panel analytics-panel">
+          <div class="panel-heading"><div><h2>Статуси замовлень</h2><p class="muted">Розподіл за вибраний період</p></div></div>
+          <div id="status-breakdown" class="status-breakdown"></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Найпопулярніші прикраси</h2><p class="muted">За кількістю одиниць у нескасованих замовленнях</p></div></div>
+        <div id="top-products"></div>
+      </section>
+
+      <p class="analytics-note">Аналітика рахується за даними замовлень, які зберігаються на сайті. Перегляди сторінок, відвідувачі та джерела переходів тут поки не враховуються.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="analytics.js"></script>
+</body>
+</html>

@@ -13,8 +13,9 @@ let content=structuredClone(defaults),theme={...defaultTheme};
 let originalImages={hero:"",philosophy:"",collection0:"",collection1:""};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
 function field(name){return [...form.querySelectorAll("[name]")].find(el=>el.getAttribute("name")===name)||null;}
-function setVal(name,value){const el=field(name);if(el)el.value=value??"";}
+function setVal(name,value){const el=field(name);if(!el)return;const v=value??"";try{el.value=v;}catch(e){} if(el.type==="color" && /^#[0-9a-fA-F]{6}$/.test(v)) el.setAttribute("value",v);}
 function getVal(name){const el=field(name);return el?el.value:"";}
+function fieldEl(name){return field(name);}
 function hydrate(){
  for(const k of ["hero","featured","philosophy","cta","footer"]) for(const [f,v] of Object.entries(content[k]||{})){if(f!=="product_ids"&&f!=="image")setVal(`${k}.${f}`,v);}
  setVal("collections.title",content.collections.title);setVal("collections.text",content.collections.text);
@@ -78,19 +79,30 @@ async function loadProducts(){
  sel.innerHTML=(data||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.available?"":" (неактивний)"}</option>`).join("");
 }
 async function loadSettings(){
+ msg.textContent="Завантажуємо налаштування…";
  const {data,error}=await client.from("site_settings").select("content,theme").eq("id",1).maybeSingle();
- if(error){msg.textContent="Не вдалося завантажити налаштування. Перевір, чи виконаний SQL-файл site-settings.sql.";return;}
+ if(error){msg.textContent="Не вдалося завантажити налаштування: "+(error.message||"перевір SQL та доступ до таблиці site_settings");return;}
  content={...structuredClone(defaults),...(data?.content||{})};
  for(const k of ["hero","featured","collections","philosophy","cta","footer"])content[k]={...defaults[k],...(data?.content?.[k]||{})};
  content.collections.items=data?.content?.collections?.items||defaults.collections.items;
  theme={...defaultTheme,...(data?.theme||{})};
+ for(const k of Object.keys(defaultTheme)){if(!theme[k])theme[k]=defaultTheme[k];}
+ for(const k of ["background","text","muted","button","buttonText","soft","line"]){if(!/^#[0-9a-fA-F]{6}$/.test(theme[k]))theme[k]=defaultTheme[k];}
  originalImages={hero:content.hero.image||"",philosophy:content.philosophy.image||"",collection0:content.collections.items[0]?.image||"",collection1:content.collections.items[1]?.image||""};
- await loadProducts();hydrate();
+ await loadProducts();
  for(const opt of document.querySelector("#featured-products").options) opt.selected=(content.featured.product_ids||[]).map(String).includes(String(opt.value));
+ hydrate();
+ msg.textContent="Налаштування завантажено. Зміни можна переглядати праворуч.";
 }
 async function session(){
- const {data}=await client.auth.getSession();
- if(data.session){document.querySelector("#login-panel").classList.add("hidden");document.querySelector("#dashboard").classList.remove("hidden");document.querySelector("#logout-button").classList.remove("hidden");await loadSettings();}
+ const {data,error}=await client.auth.getSession();
+ if(error){document.querySelector("#login-message").textContent="Не вдалося перевірити сесію: "+error.message;return;}
+ if(data.session){
+  document.querySelector("#login-panel").classList.add("hidden");
+  document.querySelector("#dashboard").classList.remove("hidden");
+  document.querySelector("#logout-button").classList.remove("hidden");
+  await loadSettings();
+ }
 }
 document.querySelector("#login-form").addEventListener("submit",async e=>{
  e.preventDefault();const fd=new FormData(e.currentTarget);document.querySelector("#login-message").textContent="Перевіряємо дані…";
@@ -123,13 +135,15 @@ form.addEventListener("submit",async e=>{
    ["collections.item0.image","collection0","collections.item0.image"],["collections.item1.image","collection1","collections.item1.image"]
   ];
   for(const [field,key,path] of uploads){
-   const file=form.elements.namedItem(field).files?.[0];
+   const file=fieldEl(field)?.files?.[0] || null;
    if(file){const url=await upload(file);if(key.startsWith("collection")){const i=Number(key.slice(-1));c.collections.items[i].image=url;}else c[key].image=url;}
    else if(key==="hero"||key==="philosophy")c[key].image=originalImages[key];
    else c.collections.items[Number(key.slice(-1))].image=originalImages[key];
   }
+  const {data:sessionData}=await client.auth.getSession();
+  if(!sessionData.session)throw new Error("Сесія завершилася. Увійди в панель повторно.");
   const {error}=await client.from("site_settings").upsert({id:1,content:c,theme:t,updated_at:new Date().toISOString()},{onConflict:"id"});
-  if(error)throw error;
+  if(error)throw new Error(error.message+ (error.code?` (код ${error.code})`:""));
   content=c;theme=t;originalImages={hero:c.hero.image,philosophy:c.philosophy.image,collection0:c.collections.items[0].image,collection1:c.collections.items[1].image};
   hydrate();msg.textContent="Зміни опубліковано. Головна сторінка вже використовує нові налаштування.";
  }catch(err){console.error(err);msg.textContent="Помилка: "+(err.message||"не вдалося зберегти");}

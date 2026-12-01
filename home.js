@@ -52,6 +52,6 @@ async function render(){
  <section class="site-section"><h2>${esc(content.collections.title)}</h2><p class="section-intro">${esc(content.collections.text)}</p><div class="collection-grid">${collectionHtml}</div></section>
  <section class="site-section"><div class="philosophy-grid">${ph.image?`<img src="${esc(ph.image)}" alt="Майстерня LUNÉ" loading="lazy">`:`<div class="empty-state">Фото деталей або процесу</div>`}<div><p class="eyebrow">${esc(ph.eyebrow)}</p><h2>${esc(ph.title)}</h2><p>${esc(ph.text)}</p><a href="about.html">${esc(ph.button)}</a></div></div></section>
  <section class="site-cta"><h2>${esc(cta.title)}</h2><p>${esc(cta.text)}</p><a href="catalog.html">${esc(cta.button)}</a></section>`;
- document.querySelector(".site-footer").innerHTML=`<div class="footer-brand">L U N É</div><p>${esc(foot.text)}</p>${foot.instagram?`<p><a href="${esc(foot.instagram)}" target="_blank" rel="noopener">Instagram</a></p>`:""}<p>© ${new Date().getFullYear()} LUNÉ</p>`;
+ document.querySelector(".site-footer").innerHTML=`<div class="footer-brand">L U N É</div><p>${esc(foot.text)}</p><p>© ${new Date().getFullYear()} LUNÉ</p>`;
 }
 render();

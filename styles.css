@@ -291,3 +291,32 @@ body { background:var(--page-bg,#fff); color:var(--text-color,#222); font-family
 .editor-preview [hidden] { display: none !important; }
 .editor-preview-head, .editor-preview-hero { background: var(--preview-bg, #faf9f6); color: var(--preview-text, #222); }
 .editor-preview-logo, .editor-preview-nav { color: var(--preview-text, #222); }
+
+
+/* Соціальні мережі у верхньому лівому куті шапки */
+.site-header .header-socials {
+  position: absolute;
+  left: max(5vw, 20px);
+  top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  z-index: 2;
+}
+.header-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  color: var(--text-color, #222);
+  text-decoration: none;
+  transition: opacity .18s ease;
+}
+.header-socials a:hover { opacity: .58; }
+.header-socials svg { width: 21px; height: 21px; display: block; }
+@media (max-width: 760px) {
+  .site-header .header-socials { left: 16px; top: 20px; gap: 9px; }
+  .site-header .header-socials a { width: 22px; height: 22px; }
+  .site-header .header-socials svg { width: 19px; height: 19px; }
+}

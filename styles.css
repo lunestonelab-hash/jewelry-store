@@ -320,3 +320,28 @@ body { background:var(--page-bg,#fff); color:var(--text-color,#222); font-family
   .site-header .header-socials a { width: 22px; height: 22px; }
   .site-header .header-socials svg { width: 19px; height: 19px; }
 }
+
+
+/* Оновлена шапка без великого логотипа */
+.site-header { min-height: 88px; padding: 24px 190px; gap: 0; }
+.site-header .brand { display: none !important; }
+.site-header nav { margin: 0 auto; }
+@media (max-width: 760px) {
+  .site-header { min-height: auto; padding: 22px 16px 18px; gap: 16px; }
+  .site-header nav { margin: 0; }
+}
+
+/* Головне фото на всю ширину вікна зі збереженням поточної висоти */
+.site-hero .hero-image {
+  width: 100vw;
+  max-width: none;
+  height: min(29vw, 570px);
+  min-height: 280px;
+  aspect-ratio: auto;
+  object-fit: cover;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+@media (max-width: 560px) {
+  .site-hero .hero-image { height: 56vw; min-height: 210px; aspect-ratio: auto; }
+}

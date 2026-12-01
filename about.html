@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Про магазин</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">Мій магазин</a>
+  <nav aria-label="Головна навігація">
+    <a href="index.html">Каталог</a>
+    <a href="about.html" aria-current="page">Про магазин</a>
+  </nav>
+  <a class="cart-link" href="cart.html" aria-label="Відкрити кошик">Кошик <span id="cart-count">0</span></a>
+</header>
+<main>
+  <section class="intro page-intro">
+    <p class="eyebrow">Наша майстерня</p>
+    <h1>Про магазин</h1>
+    <p>Історія бренду та підхід до створення прикрас.</p>
+  </section>
+  <section class="section about-content">
+    <h2>Прикраси з характером</h2>
+    <p>Тут розмістимо вашу історію: як з’явився магазин, що надихає на створення прикрас і для кого ви їх виготовляєте.</p>
+    <h2>Матеріали та виготовлення</h2>
+    <p>Опишіть натуральне каміння, фурнітуру, техніки та особливості ручної роботи.</p>
+    <h2>Замовлення та зв’язок</h2>
+    <p>Додайте інформацію про індивідуальні замовлення, терміни виготовлення, доставку та контакти.</p>
+  </section>
+</main>
+<footer>© <span id="year"></span> Мій магазин прикрас</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+
+</body>
+</html>

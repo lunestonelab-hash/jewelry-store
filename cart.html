@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кошик та оформлення замовлення</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">Мій магазин</a>
+  <nav aria-label="Головна навігація">
+    <a href="index.html">Каталог</a>
+    <a href="about.html">Про магазин</a>
+  </nav>
+  <a class="cart-link" href="cart.html" aria-current="page" aria-label="Відкрити кошик">Кошик <span id="cart-count">0</span></a>
+</header>
+<main>
+  <section class="section cart-page" aria-labelledby="cart-title">
+    <div class="cart-page-heading">
+      <div>
+        <p class="eyebrow">Ваш вибір</p>
+        <h1 id="cart-title">Кошик</h1>
+      </div>
+      <a class="secondary-button back-to-catalog" href="index.html">Повернутися до каталогу</a>
+    </div>
+    <div id="cart-items"><p class="muted">Завантаження кошика…</p></div>
+    <p id="cart-total-row" class="cart-total">Разом: <strong id="cart-total">0 грн</strong></p>
+    <form id="checkout-form" class="checkout-form">
+      <h3>Оформлення замовлення</h3>
+      <p class="muted">Заповніть контактні дані та адресу доставки. Ми зв’яжемося з вами для підтвердження замовлення.</p>
+      <div class="form-grid">
+        <label>Ваше ім’я<input name="customerName" autocomplete="name" required></label>
+        <label>Телефон<input name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="full-width">Місто та адреса / відділення доставки<input name="address" autocomplete="street-address" required></label>
+        <label class="full-width">Коментар (необов’язково)<textarea name="comment" rows="3"></textarea></label>
+      </div>
+      <button class="primary-button" type="submit">Надіслати замовлення</button>
+    </form>
+    <p id="checkout-message" role="status" aria-live="polite" class="message"></p>
+  </section>
+</main>
+<footer>© <span id="year"></span> Мій магазин прикрас</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+
+</body>
+</html>

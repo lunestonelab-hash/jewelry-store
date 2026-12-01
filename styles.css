@@ -285,3 +285,9 @@ body { background:var(--page-bg,#fff); color:var(--text-color,#222); font-family
   .site-hero { padding-top:30px; }
   .site-hero .hero-image { aspect-ratio:4/3; }
 }
+
+/* Виправлення видимості та оновлення попереднього перегляду */
+.editor-preview { background-color: var(--preview-bg, #faf9f6); color: var(--preview-text, #222); }
+.editor-preview [hidden] { display: none !important; }
+.editor-preview-head, .editor-preview-hero { background: var(--preview-bg, #faf9f6); color: var(--preview-text, #222); }
+.editor-preview-logo, .editor-preview-nav { color: var(--preview-text, #222); }

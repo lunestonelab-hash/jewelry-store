@@ -12,8 +12,9 @@ const defaultTheme={headingFont:"Cormorant Garamond",bodyFont:"Montserrat",backg
 let content=structuredClone(defaults),theme={...defaultTheme};
 let originalImages={hero:"",philosophy:"",collection0:"",collection1:""};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
-function setVal(name,value){const el=form.elements.namedItem(name);if(el)el.value=value??"";}
-function getVal(name){const el=form.elements.namedItem(name);return el?el.value:"";}
+function field(name){return [...form.querySelectorAll("[name]")].find(el=>el.getAttribute("name")===name)||null;}
+function setVal(name,value){const el=field(name);if(el)el.value=value??"";}
+function getVal(name){const el=field(name);return el?el.value:"";}
 function hydrate(){
  for(const k of ["hero","featured","philosophy","cta","footer"]) for(const [f,v] of Object.entries(content[k]||{})){if(f!=="product_ids"&&f!=="image")setVal(`${k}.${f}`,v);}
  setVal("collections.title",content.collections.title);setVal("collections.text",content.collections.text);
@@ -43,12 +44,23 @@ function updatePreview(){
  document.querySelector("#preview-text").textContent=c.hero.text;
  document.querySelector("#preview-button").textContent=c.hero.button;
  const preview=document.querySelector(".editor-preview");
+ preview.style.backgroundColor=t.background;
+ preview.style.color=t.text;
  preview.style.setProperty("--preview-bg",t.background);preview.style.setProperty("--preview-text",t.text);
  preview.style.setProperty("--preview-button",t.button);preview.style.setProperty("--preview-button-text",t.buttonText);
  preview.style.setProperty("--preview-heading",`"${t.headingFont}", Georgia, serif`);
  preview.style.setProperty("--preview-body",`"${t.bodyFont}", Arial, sans-serif`);
  const image=document.querySelector("#preview-image");
- if(c.hero.image){image.src=c.hero.image;image.hidden=false;}else image.hidden=true;
+ if(c.hero.image){image.src=c.hero.image;image.hidden=false;image.style.display="block";}
+ else {image.removeAttribute("src");image.hidden=true;image.style.display="none";}
+ document.querySelector(".editor-preview-head").style.backgroundColor=t.background;
+ document.querySelector(".editor-preview-hero").style.backgroundColor=t.background;
+ document.querySelector(".editor-preview-hero").style.color=t.text;
+ document.querySelector(".editor-preview-logo").style.color=t.text;
+ document.querySelector(".editor-preview-nav").style.color=t.text;
+ document.querySelector(".editor-preview-note").style.color=t.muted;
+ document.querySelector(".editor-preview-button").style.backgroundColor=t.button;
+ document.querySelector(".editor-preview-button").style.color=t.buttonText;
 }
 async function upload(file){
  if(!file)return null;
@@ -89,6 +101,10 @@ document.querySelector("#login-form").addEventListener("submit",async e=>{
 document.querySelector("#logout-button").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
 form.addEventListener("input",updatePreview);
 form.addEventListener("change",updatePreview);
+form.querySelectorAll("input,textarea,select").forEach(el=>{
+ el.addEventListener("input",updatePreview);
+ el.addEventListener("change",updatePreview);
+});
 document.querySelector("#reload-settings").addEventListener("click",loadSettings);
 for(const [id,p] of Object.entries({
  "palette-ivory":{background:"#FAF9F6",text:"#222222",muted:"#666666",button:"#292929",buttonText:"#FFFFFF",soft:"#EFEDE8",line:"#E5E5E5"},

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUNÉ | Замовлення</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="LUNÉ, на сайт">LUNÉ</a>
+    <nav aria-label="Навігація адмін-панелі">
+      <a href="admin.html">Товари</a>
+      <a href="orders.html" aria-current="page">Замовлення</a>
+      <a href="index.html">Переглянути сайт</a>
+    </nav>
+    <button id="logout-button" class="secondary-button hidden" type="button">Вийти</button>
+  </header>
+
+  <main class="admin-main">
+    <section id="login-panel" class="panel narrow">
+      <h1>Вхід до панелі керування</h1>
+      <p class="muted">Увійдіть за email і паролем адміністратора.</p>
+      <form id="login-form" class="stack">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit">Увійти</button>
+        <p id="login-message" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="admin-heading">
+        <div><p class="eyebrow">Адміністрування LUNÉ</p><h1>Замовлення</h1></div>
+        <button id="refresh-orders" class="secondary-button" type="button">Оновити список</button>
+      </div>
+      <section class="panel">
+        <div class="orders-toolbar">
+          <label>Показати
+            <select id="status-filter">
+              <option value="all">Усі замовлення</option>
+              <option value="new">Нові</option>
+              <option value="confirmed">Підтверджені</option>
+              <option value="shipped">Відправлені</option>
+              <option value="completed">Виконані</option>
+              <option value="cancelled">Скасовані</option>
+            </select>
+          </label>
+          <p id="orders-count" class="muted"></p>
+        </div>
+        <div id="admin-orders"><p class="muted">Завантаження…</p></div>
+        <p id="orders-message" class="message" role="status"></p>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="orders.js"></script>
+</body>
+</html>

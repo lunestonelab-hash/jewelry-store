@@ -3,15 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Керування магазином</title>
+  <title>LUNÉ | Товари</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html">Мій магазин</a>
-    <nav><a href="index.html">Переглянути сайт</a></nav>
+    <a class="brand" href="index.html" aria-label="LUNÉ, на сайт">LUNÉ</a>
+    <nav aria-label="Навігація адмін-панелі">
+      <a href="admin.html" aria-current="page">Товари</a>
+      <a href="orders.html">Замовлення</a>
+      <a href="index.html">Переглянути сайт</a>
+    </nav>
     <button id="logout-button" class="secondary-button hidden" type="button">Вийти</button>
   </header>
+
   <main class="admin-main">
     <section id="login-panel" class="panel narrow">
       <h1>Вхід до панелі керування</h1>
@@ -25,7 +30,11 @@
     </section>
 
     <section id="dashboard" class="hidden">
-      <div class="admin-heading"><div><p class="eyebrow">Адміністрування</p><h1>Товари</h1></div><button id="new-product-button" class="primary-button" type="button">+ Додати товар</button></div>
+      <div class="admin-heading">
+        <div><p class="eyebrow">Адміністрування LUNÉ</p><h1>Товари</h1></div>
+        <button id="new-product-button" class="primary-button" type="button">+ Додати товар</button>
+      </div>
+
       <section class="panel">
         <form id="product-form" class="stack hidden">
           <h2 id="product-form-title">Новий товар</h2>
@@ -39,21 +48,21 @@
           <label>Фотографія<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
           <p class="muted small">Формати JPG, PNG або WebP. Рекомендовано до 5 МБ.</p>
           <label class="checkbox-label"><input name="available" type="checkbox" checked> Є в наявності</label>
-          <div class="button-row"><button class="primary-button" type="submit">Зберегти товар</button><button id="cancel-edit" class="secondary-button" type="button">Скасувати</button></div>
+          <div class="button-row">
+            <button class="primary-button" type="submit">Зберегти товар</button>
+            <button id="cancel-edit" class="secondary-button" type="button">Скасувати</button>
+          </div>
           <p id="product-message" class="message" role="status"></p>
         </form>
       </section>
+
       <section class="panel">
-        <h2>Каталог</h2>
+        <h2>Каталог товарів</h2>
         <div id="admin-products"><p class="muted">Завантаження…</p></div>
-      </section>
-      <section class="panel">
-        <h2>Замовлення</h2>
-        <p class="muted small">Тут відображатимуться замовлення, які покупці надсилають через сайт.</p>
-        <div id="admin-orders"><p class="muted">Завантаження…</p></div>
       </section>
     </section>
   </main>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="admin.js"></script>

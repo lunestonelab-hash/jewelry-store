@@ -322,12 +322,13 @@ body { background:var(--page-bg,#fff); color:var(--text-color,#222); font-family
 }
 
 
-/* Оновлена шапка без великого логотипа */
-.site-header { min-height: 88px; padding: 24px 190px; gap: 0; }
-.site-header .brand { display: none !important; }
+/* Логотип повернуто в шапку; у підвалі залишається лише копірайт */
+.site-header { min-height: 150px; padding: 22px 190px 20px; gap: 22px; }
+.site-header .brand { display: inline-block !important; }
 .site-header nav { margin: 0 auto; }
 @media (max-width: 760px) {
-  .site-header { min-height: auto; padding: 22px 16px 18px; gap: 16px; }
+  .site-header { min-height: auto; padding: 22px 16px 18px; gap: 18px; }
+  .site-header .brand { font-size: 31px; }
   .site-header nav { margin: 0; }
 }
 

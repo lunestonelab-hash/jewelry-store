@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Про магазин</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="storefront-theme.css">
 </head>
-<body>
+<body class="storefront">
 
 <header class="site-header">
   <div class="header-socials" id="header-socials" aria-label="Соціальні мережі"></div>
-  <a class="brand" href="index.html" aria-label="LUNÉ — на головну">LUNÉ</a>
+  <a class="brand" href="index.html" aria-label="LUNÉ — на головну"><span>LUNÉ</span></a>
   <nav aria-label="Головна навігація">
     <a href="index.html">Головна</a>
     <a href="catalog.html">Каталог</a>
@@ -35,10 +35,10 @@
     <p>Додайте інформацію про індивідуальні замовлення, терміни виготовлення, доставку та контакти.</p>
   </section>
 </main>
-<footer>© <span id="year"></span> LUNÉ</footer>
+<footer class="site-footer"><p>© <span id="year"></span> LUNÉ</p></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="site-socials.js"></script>
+<script src="config.js"></script><script src="site-theme.js"></script><script src="site-socials.js"></script>
 <script src="store.js"></script>
 
 </body>

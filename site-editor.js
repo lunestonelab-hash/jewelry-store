@@ -145,7 +145,7 @@ form.addEventListener("submit",async e=>{
   const {error}=await client.from("site_settings").upsert({id:1,content:c,theme:t,updated_at:new Date().toISOString()},{onConflict:"id"});
   if(error)throw new Error(error.message+ (error.code?` (код ${error.code})`:""));
   content=c;theme=t;originalImages={hero:c.hero.image,philosophy:c.philosophy.image,collection0:c.collections.items[0].image,collection1:c.collections.items[1].image};
-  hydrate();msg.textContent="Зміни опубліковано. Головна сторінка вже використовує нові налаштування.";
+  hydrate();msg.textContent="Зміни опубліковано. Загальний стиль застосовується до всіх сторінок; контент головної оновлено.";
  }catch(err){console.error(err);msg.textContent="Помилка: "+(err.message||"не вдалося зберегти");}
  finally{submit.disabled=false;}
 });

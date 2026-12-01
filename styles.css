@@ -380,3 +380,58 @@ body { background:var(--page-bg,#fff); color:var(--text-color,#222); font-family
   .site-header nav { margin: 0; }
   .site-header .cart-link { top: 16px; right: 16px; }
 }
+
+
+/* LUNÉ global design system: the same saved palette and typography on every public page */
+:root {
+  --page-bg:#FAF9F6; --text-color:#222222; --muted-text:#666666;
+  --button-bg:#292929; --button-text:#FFFFFF; --soft-bg:#EFEDE8; --line-color:#E5E5E5;
+  --heading-font:"Cormorant Garamond", Georgia, serif;
+  --body-font:"Montserrat", Arial, sans-serif;
+}
+html, body { background:var(--page-bg) !important; color:var(--text-color); }
+body { font-family:var(--body-font); }
+h1,h2,h3,.brand,.site-footer .footer-brand { font-family:var(--heading-font); color:var(--text-color); }
+p, label, input, textarea, select, button, nav a { font-family:var(--body-font); }
+.site-header {
+  background:var(--page-bg) !important; color:var(--text-color) !important;
+  position:relative; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; min-height:170px; padding:24px 190px 20px; gap:16px;
+  border-bottom:1px solid var(--line-color) !important;
+}
+.site-header > .brand {
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  position:relative; z-index:4; color:var(--text-color) !important;
+  font-family:var(--heading-font) !important; font-size:36px !important;
+  font-weight:400 !important; letter-spacing:.22em; line-height:1.1;
+  text-decoration:none !important; min-height:40px;
+}
+.site-header > .brand span { display:inline-block; visibility:visible !important; }
+.site-header nav { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:clamp(18px,2.2vw,34px); margin:0 auto; }
+.site-header nav a { color:var(--text-color) !important; font-family:var(--body-font); font-size:16px; text-decoration:none; }
+.site-header nav a[aria-current="page"] { text-decoration:underline; text-underline-offset:5px; }
+.site-header .header-socials { position:absolute; left:max(5vw,20px); top:28px; z-index:5; }
+.site-header .cart-link { position:absolute; right:max(5vw,20px); top:22px; color:var(--text-color) !important; border-color:var(--text-color); }
+#cart-count { background:var(--button-bg); color:var(--button-text); }
+.site-footer, footer {
+  background:var(--page-bg) !important; color:var(--muted-text) !important;
+  border-top:1px solid var(--line-color) !important; text-align:center;
+}
+.site-button, .site-cta a, .primary-button, button.primary-button {
+  background:var(--button-bg) !important; color:var(--button-text) !important;
+  border-color:var(--button-bg) !important;
+}
+.secondary-button, input, textarea, select, .checkout-form, .panel, .product-card {
+  border-color:var(--line-color);
+}
+.intro, .section, .cart-page, .about-content { color:var(--text-color); }
+.eyebrow, .muted, .category, .message, .small, .product-description { color:var(--muted-text); }
+.site-cta, .empty-state { background:var(--soft-bg); color:var(--text-color); }
+@media (max-width:760px) {
+  .site-header { min-height:145px; padding:22px 16px 18px; gap:14px; }
+  .site-header > .brand { font-size:31px !important; }
+  .site-header nav { gap:13px 19px; padding:0 4px; }
+  .site-header nav a { font-size:14px; }
+  .site-header .header-socials { left:16px; top:18px; }
+  .site-header .cart-link { top:16px; right:16px; }
+}

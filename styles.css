@@ -346,3 +346,37 @@ body { background:var(--page-bg,#fff); color:var(--text-color,#222); font-family
 @media (max-width: 560px) {
   .site-hero .hero-image { height: 56vw; min-height: 210px; aspect-ratio: auto; }
 }
+
+
+/* Узгоджена шапка: логотип по центру, контакти зліва, кошик справа */
+.site-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+  padding: 24px 190px 20px;
+  gap: 16px;
+}
+.site-header .brand {
+  display: inline-block !important;
+  font-family: var(--heading-font, Georgia, serif);
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: .22em;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.site-header nav { margin: 0 auto; }
+.site-header .cart-link {
+  position: absolute;
+  top: 22px;
+  right: max(5vw, 20px);
+}
+@media (max-width: 760px) {
+  .site-header { min-height: 145px; padding: 22px 16px 18px; gap: 14px; }
+  .site-header .brand { font-size: 31px; }
+  .site-header nav { margin: 0; }
+  .site-header .cart-link { top: 16px; right: 16px; }
+}

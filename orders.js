@@ -8,15 +8,39 @@ const statusFilter = document.querySelector("#status-filter");
 const ordersCount = document.querySelector("#orders-count");
 
 const statusLabels = {
-  new: "Нове", confirmed: "Підтверджено", shipped: "Відправлено",
-  completed: "Виконано", cancelled: "Скасовано"
+  new: "Нове",
+  confirmed: "Підтверджено",
+  shipped: "Відправлено",
+  completed: "Виконано",
+  cancelled: "Скасовано"
+};
+
+// Усі дати показуємо за часовим поясом Києва.
+// У базі час зберігається як UTC ISO timestamp, а тут коректно
+// переводиться в Europe/Kyiv з автоматичним урахуванням літнього часу.
+const kyivDateTime = value => {
+  if (!value) return "Час не збережено";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Час не визначено";
+  return new Intl.DateTimeFormat("uk-UA", {
+    timeZone: "Europe/Kyiv",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  }).format(date);
 };
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
   }[c]));
 }
-function money(n) { return new Intl.NumberFormat("uk-UA").format(Number(n) || 0) + " грн"; }
+function money(n) {
+  return new Intl.NumberFormat("uk-UA").format(Number(n) || 0) + " грн";
+}
 function showDashboard() {
   loginPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
@@ -24,9 +48,8 @@ function showDashboard() {
   loadOrders();
 }
 async function checkSession() {
-  const { data, error } = await client.auth.getSession();
-  if (error) loginMessage.textContent = "Не вдалося перевірити сесію адміністратора.";
-  if (data?.session) showDashboard();
+  const { data } = await client.auth.getSession();
+  if (data.session) showDashboard();
 }
 document.querySelector("#login-form").addEventListener("submit", async e => {
   e.preventDefault();
@@ -35,11 +58,15 @@ document.querySelector("#login-form").addEventListener("submit", async e => {
   const { error } = await client.auth.signInWithPassword({
     email: fd.get("email"), password: fd.get("password")
   });
-  if (error) { loginMessage.textContent = "Не вдалося увійти. Перевір email і пароль."; return; }
+  if (error) {
+    loginMessage.textContent = "Не вдалося увійти. Перевір email, пароль і налаштування Supabase.";
+    return;
+  }
   showDashboard();
 });
 document.querySelector("#logout-button").addEventListener("click", async () => {
-  await client.auth.signOut(); location.reload();
+  await client.auth.signOut();
+  location.reload();
 });
 document.querySelector("#refresh-orders").addEventListener("click", loadOrders);
 statusFilter.addEventListener("change", loadOrders);
@@ -48,62 +75,69 @@ async function loadOrders() {
   adminOrders.innerHTML = '<p class="muted">Завантаження замовлень…</p>';
   ordersMessage.textContent = "";
   const { data: orders, error } = await client.from("orders")
-    .select("*").order("created_at", { ascending:false }).limit(100);
+    .select("*").order("created_at", { ascending: false }).limit(100);
   if (error) {
-    adminOrders.innerHTML = '<p class="message">Не вдалося завантажити замовлення. Перевір права адміністратора.</p>';
-    ordersMessage.textContent = error.message;
+    adminOrders.innerHTML = '<p class="message">Не вдалося завантажити замовлення. Перевірте права адміністратора.</p>';
     return;
   }
   const filter = statusFilter.value;
   const visible = (orders || []).filter(o => filter === "all" || o.status === filter);
   ordersCount.textContent = `Показано: ${visible.length} із ${(orders || []).length}`;
   if (!visible.length) {
-    adminOrders.innerHTML = '<p class="muted">Замовлень із таким статусом поки немає.</p>'; return;
+    adminOrders.innerHTML = '<p class="muted">Замовлень із таким статусом поки немає.</p>';
+    return;
   }
   adminOrders.innerHTML = visible.map(o => {
     const items = Array.isArray(o.items) ? o.items : [];
     const itemRows = items.map(item =>
-      `<li>${esc(item.name)} × ${Number(item.quantity)||0} <span class="muted">(${money(Number(item.price)*Number(item.quantity))})</span></li>`
+      `<li>${esc(item.name)} × ${Number(item.quantity) || 0} <span class="muted">(${money(Number(item.price) * Number(item.quantity))})</span></li>`
     ).join("");
-    return `<article class="order-card" data-order-card="${esc(o.id)}">
-      <div class="order-top"><div><p class="eyebrow">Замовлення</p><strong>${esc(o.customer_name)}</strong></div><strong>${money(o.total)}</strong></div>
-      <p><strong>Телефон:</strong> ${esc(o.phone)}</p>
-      <p><strong>Доставка:</strong> ${esc(o.delivery_address)}</p>
-      <div><strong>Склад замовлення:</strong><ul>${itemRows || "<li>Немає даних про товари</li>"}</ul></div>
-      ${o.comment ? `<p><strong>Коментар:</strong> ${esc(o.comment)}</p>` : ""}
-      <div class="order-actions">
-        <small>${new Date(o.created_at).toLocaleString("uk-UA")}</small>
-        <label>Статус
-          <select data-order-status="${esc(o.id)}" data-current-status="${esc(o.status || "new")}">
-            ${Object.entries(statusLabels).map(([value,label]) => `<option value="${value}" ${o.status===value?"selected":""}>${label}</option>`).join("")}
-          </select>
-        </label>
-      </div></article>`;
+    const status = statusLabels[o.status] || o.status || "Нове";
+    return `
+      <article class="order-card">
+        <div class="order-top">
+          <div><p class="eyebrow">Замовлення</p><strong>${esc(o.customer_name)}</strong></div>
+          <strong>${money(o.total)}</strong>
+        </div>
+        <p><strong>Телефон:</strong> ${esc(o.phone)}</p>
+        <p><strong>Доставка:</strong> ${esc(o.delivery_address)}</p>
+        <div><strong>Склад замовлення:</strong><ul>${itemRows || "<li>Немає даних про товари</li>"}</ul></div>
+        ${o.comment ? `<p><strong>Коментар:</strong> ${esc(o.comment)}</p>` : ""}
+        <div class="order-actions">
+          <small>${o.status === "new"
+            ? `Створено: ${kyivDateTime(o.created_at)}`
+            : `Статус змінено: ${kyivDateTime(o.changed_at || o.status_changed_at || o.updated_at)}`}</small>
+          <label>Статус
+            <select data-order-status="${esc(o.id)}">
+              ${Object.entries(statusLabels).map(([value, label]) =>
+                `<option value="${value}" ${o.status === value ? "selected" : ""}>${label}</option>`
+              ).join("")}
+            </select>
+          </label>
+        </div>
+      </article>`;
   }).join("");
+
   adminOrders.querySelectorAll("[data-order-status]").forEach(select => {
     select.addEventListener("change", () => updateStatus(select.dataset.orderStatus, select.value, select));
   });
 }
-async function updateStatus(id, nextStatus, select) {
-  const previousStatus = select.dataset.currentStatus || "new";
-  if (!statusLabels[nextStatus]) { select.value = previousStatus; return; }
+async function updateStatus(id, status, select) {
   select.disabled = true;
-  ordersMessage.textContent = "Зберігаємо новий статус…";
-  const { data, error } = await client.from("orders")
-    .update({ status: nextStatus })
-    .eq("id", id)
-    .select("id,status")
-    .maybeSingle();
+  ordersMessage.textContent = "Оновлюємо статус…";
+  // Date.now() бере поточний момент із системного годинника комп'ютера.
+  // ISO зберігаємо в UTC; відображення нижче завжди виконується в Europe/Kyiv.
+  const changedAt = new Date().toISOString();
+  const { error } = await client.from("orders")
+    .update({ status, changed_at: changedAt })
+    .eq("id", id);
   select.disabled = false;
-
-  if (error || !data) {
-    select.value = previousStatus;
-    ordersMessage.textContent = error
-      ? `Статус не збережено: ${error.message}. Перевір SQL-права для адміністратора.`
-      : "Статус не збережено: база не повернула оновлений запис. Перевір політику доступу.";
+  if (error) {
+    ordersMessage.textContent = "Не вдалося змінити статус. Потрібно додати дозвіл на оновлення замовлень у Supabase.";
+    await loadOrders();
     return;
   }
-  select.dataset.currentStatus = data.status;
-  ordersMessage.textContent = `Статус замовлення змінено: «${statusLabels[data.status] || data.status}».`;
+  ordersMessage.textContent = "Статус замовлення оновлено.";
+  await loadOrders();
 }
 checkSession();

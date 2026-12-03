@@ -1,145 +1,20 @@
-const client = supabase.createClient(STORE_CONFIG.SUPABASE_URL, STORE_CONFIG.SUPABASE_ANON_KEY);
-const loginPanel = document.querySelector("#login-panel");
-const dashboard = document.querySelector("#dashboard");
-const loginMessage = document.querySelector("#login-message");
-const productForm = document.querySelector("#product-form");
-const productMessage = document.querySelector("#product-message");
-const adminProducts = document.querySelector("#admin-products");
-let editingImageUrl = "";
-
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-  }[c]));
-}
-function money(n) {
-  return new Intl.NumberFormat("uk-UA").format(n) + " грн";
-}
-function showDashboard() {
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  document.querySelector("#logout-button").classList.remove("hidden");
-  loadProducts();
-}
-async function checkSession() {
-  const { data } = await client.auth.getSession();
-  if (data.session) showDashboard();
-}
-document.querySelector("#login-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  loginMessage.textContent = "Перевіряємо дані…";
-  const fd = new FormData(e.currentTarget);
-  const { error } = await client.auth.signInWithPassword({
-    email: fd.get("email"), password: fd.get("password")
-  });
-  if (error) {
-    loginMessage.textContent = "Не вдалося увійти. Перевір email, пароль і налаштування Supabase.";
-    return;
-  }
-  showDashboard();
-});
-document.querySelector("#logout-button").addEventListener("click", async () => {
-  await client.auth.signOut();
-  location.reload();
-});
-document.querySelector("#new-product-button").addEventListener("click", () => openForm());
-document.querySelector("#cancel-edit").addEventListener("click", closeForm);
-
-function openForm(product = null) {
-  productForm.reset();
-  productForm.classList.remove("hidden");
-  productMessage.textContent = "";
-  productForm.elements.id.value = product?.id || "";
-  productForm.elements.name.value = product?.name || "";
-  productForm.elements.description.value = product?.description || "";
-  productForm.elements.price.value = product?.price ?? "";
-  productForm.elements.category.value = product?.category || "";
-  productForm.elements.available.checked = product ? product.available : true;
-  editingImageUrl = product?.image_url || "";
-  document.querySelector("#product-form-title").textContent = product ? "Редагувати товар" : "Новий товар";
-  productForm.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function closeForm() {
-  productForm.classList.add("hidden");
-  editingImageUrl = "";
-}
-async function uploadImage(file) {
-  if (!file) return editingImageUrl;
-  if (file.size > 5 * 1024 * 1024) throw new Error("Файл завеликий. Максимальний розмір 5 МБ.");
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    throw new Error("Дозволені JPG, PNG або WebP.");
-  }
-  const ext = file.type.split("/")[1].replace("jpeg", "jpg");
-  const path = `${crypto.randomUUID()}.${ext}`;
-  const { error } = await client.storage.from("product-images").upload(path, file, {
-    upsert: false, contentType: file.type
-  });
-  if (error) throw error;
-  return client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-}
-productForm.addEventListener("submit", async e => {
-  e.preventDefault();
-  productMessage.textContent = "Зберігаємо товар…";
-  const fd = new FormData(productForm);
-  const submit = productForm.querySelector('button[type="submit"]');
-  submit.disabled = true;
-  try {
-    const imageUrl = await uploadImage(fd.get("image"));
-    const payload = {
-      name: String(fd.get("name")).trim(),
-      description: String(fd.get("description") || "").trim(),
-      price: Number(fd.get("price")),
-      category: String(fd.get("category") || "").trim(),
-      available: fd.get("available") === "on",
-      image_url: imageUrl
-    };
-    const id = String(fd.get("id") || "");
-    const result = id
-      ? await client.from("products").update(payload).eq("id", id)
-      : await client.from("products").insert(payload);
-    if (result.error) throw result.error;
-    productMessage.textContent = "Товар збережено.";
-    closeForm();
-    await loadProducts();
-  } catch (err) {
-    productMessage.textContent = `Помилка: ${err.message || "не вдалося зберегти товар"}`;
-  } finally {
-    submit.disabled = false;
-  }
-});
-async function deleteProduct(id) {
-  if (!confirm("Видалити цей товар?")) return;
-  const { error } = await client.from("products").delete().eq("id", id);
-  if (error) alert("Не вдалося видалити товар. Перевір права адміністратора.");
-  await loadProducts();
-}
-async function loadProducts() {
-  adminProducts.innerHTML = '<p class="muted">Завантаження…</p>';
-  const { data: products, error } = await client.from("products")
-    .select("*").order("created_at", { ascending: false });
-  if (error) {
-    adminProducts.innerHTML = '<p class="message">Не вдалося завантажити товари. Перевірте права адміністратора.</p>';
-    return;
-  }
-  if (!products?.length) {
-    adminProducts.innerHTML = '<p class="muted">Товарів поки немає. Натисніть «Додати товар».</p>';
-    return;
-  }
-  adminProducts.innerHTML = products.map(p => `
-    <div class="admin-product">
-      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : '<div class="admin-thumb">Фото</div>'}
-      <div class="admin-product-info">
-        <strong>${esc(p.name)}</strong>
-        <small>${money(p.price)} · ${p.available ? "В наявності" : "Немає в наявності"}</small>
-      </div>
-      <button class="secondary-button" data-edit="${esc(p.id)}" type="button">Змінити</button>
-      <button class="text-button danger" data-delete="${esc(p.id)}" type="button">Видалити</button>
-    </div>`).join("");
-  adminProducts.querySelectorAll("[data-edit]").forEach(b => {
-    b.addEventListener("click", () => openForm(products.find(p => p.id === b.dataset.edit)));
-  });
-  adminProducts.querySelectorAll("[data-delete]").forEach(b => {
-    b.addEventListener("click", () => deleteProduct(b.dataset.delete));
-  });
-}
+const client=supabase.createClient(STORE_CONFIG.SUPABASE_URL,STORE_CONFIG.SUPABASE_ANON_KEY);
+const loginPanel=document.querySelector("#login-panel"),dashboard=document.querySelector("#dashboard"),loginMessage=document.querySelector("#login-message"),productForm=document.querySelector("#product-form"),productMessage=document.querySelector("#product-message"),adminProducts=document.querySelector("#admin-products"),mediaManager=document.querySelector("#product-media-manager");
+let editingImageUrl="",activeProductId="",currentMedia=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const money=n=>new Intl.NumberFormat("uk-UA").format(n)+" грн";
+function showDashboard(){loginPanel.classList.add("hidden");dashboard.classList.remove("hidden");document.querySelector("#logout-button").classList.remove("hidden");loadProducts()}
+async function checkSession(){const {data}=await client.auth.getSession();if(data.session)showDashboard()}
+document.querySelector("#login-form").addEventListener("submit",async e=>{e.preventDefault();loginMessage.textContent="Перевіряємо дані…";const fd=new FormData(e.currentTarget);const {error}=await client.auth.signInWithPassword({email:fd.get("email"),password:fd.get("password")});if(error){loginMessage.textContent="Не вдалося увійти. Перевір email, пароль і налаштування Supabase.";return}showDashboard()});
+document.querySelector("#logout-button").addEventListener("click",async()=>{await client.auth.signOut();location.reload()});
+document.querySelector("#new-product-button").addEventListener("click",()=>openForm());document.querySelector("#cancel-edit").addEventListener("click",closeForm);
+function openForm(p=null){productForm.reset();productForm.classList.remove("hidden");productMessage.textContent="";productForm.elements.id.value=p?.id||"";productForm.elements.name.value=p?.name||"";productForm.elements.description.value=p?.description||"";productForm.elements.price.value=p?.price??"";productForm.elements.category.value=p?.category||"";productForm.elements.available.checked=p?p.available:true;editingImageUrl=p?.image_url||"";activeProductId=p?.id||"";currentMedia=[];document.querySelector("#product-form-title").textContent=p?"Редагувати товар":"Новий товар";mediaManager.innerHTML=p?'<p class="muted small">Завантаження галереї…</p>':'<p class="muted small">Спочатку збережіть товар, щоб додати медіафайли.</p>';if(p)loadMedia(p.id);productForm.scrollIntoView({behavior:"smooth",block:"start"})}
+function closeForm(){productForm.classList.add("hidden");editingImageUrl="";activeProductId="";currentMedia=[]}
+async function uploadFile(file,pid){let image=["image/jpeg","image/png","image/webp"].includes(file.type),video=["video/mp4","video/webm"].includes(file.type);if(!image&&!video)throw Error("Формат не підтримується: "+file.name);let max=image?5:30;if(file.size>max*1048576)throw Error(`Файл ${file.name} перевищує ${max} МБ`);let ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,""),path=`${pid}/${crypto.randomUUID()}.${ext}`;let {error}=await client.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return {product_id:pid,url:client.storage.from("product-images").getPublicUrl(path).data.publicUrl,media_type:image?"image":"video",sort_order:currentMedia.length}}
+async function loadMedia(pid){let {data,error}=await client.from("product_media").select("*").eq("product_id",pid).order("sort_order");if(error){mediaManager.innerHTML='<p class="message">Виконайте спочатку SQL із product-media.sql.</p>';return}currentMedia=data||[];renderMedia()}
+function renderMedia(){if(!activeProductId)return;if(!currentMedia.length){mediaManager.innerHTML='<p class="muted small">Додаткових медіафайлів поки немає.</p>';return}mediaManager.innerHTML=`<div class="media-manager-grid">${currentMedia.map((m,i)=>`<div class="media-manager-item">${m.media_type==="video"?`<video src="${esc(m.url)}" controls muted playsinline></video>`:`<img src="${esc(m.url)}" alt="Фото товару ${i+1}">`}<div class="media-manager-actions">${m.media_type==="image"?`<button class="secondary-button" data-main="${esc(m.id)}" type="button">Головне фото</button>`:""}<button class="secondary-button" data-up="${esc(m.id)}" type="button" ${i===0?"disabled":""}>↑</button><button class="secondary-button" data-down="${esc(m.id)}" type="button" ${i===currentMedia.length-1?"disabled":""}>↓</button><button class="text-button danger" data-del="${esc(m.id)}" type="button">Видалити</button></div>${m.is_primary?'<small class="media-primary-label">Головне фото</small>':""}</div>`).join("")}</div>`}
+mediaManager.addEventListener("click",async e=>{let b=e.target.closest("button");if(!b)return;let id=b.dataset.main||b.dataset.up||b.dataset.down||b.dataset.del;if(!id)return;b.disabled=true;try{if(b.dataset.del){if(!confirm("Видалити медіафайл?"))return;let item=currentMedia.find(x=>x.id===id),{error}=await client.from("product_media").delete().eq("id",id);if(error)throw error;let marker="/storage/v1/object/public/product-images/",pos=item.url.indexOf(marker);if(pos>=0)await client.storage.from("product-images").remove([decodeURIComponent(item.url.slice(pos+marker.length))])}else if(b.dataset.main){let item=currentMedia.find(x=>x.id===id);let a=await client.from("product_media").update({is_primary:false}).eq("product_id",activeProductId);if(a.error)throw a.error;let c=await client.from("product_media").update({is_primary:true}).eq("id",id);if(c.error)throw c.error;let d=await client.from("products").update({image_url:item.url}).eq("id",activeProductId);if(d.error)throw d.error;editingImageUrl=item.url}else{let i=currentMedia.findIndex(x=>x.id===id),j=i+(b.dataset.up?-1:1),a=currentMedia[i],c=currentMedia[j];if(j<0||j>=currentMedia.length)return;let r=await client.from("product_media").update({sort_order:c.sort_order}).eq("id",a.id);if(r.error)throw r.error;r=await client.from("product_media").update({sort_order:a.sort_order}).eq("id",c.id);if(r.error)throw r.error}await loadMedia(activeProductId);await loadProducts()}catch(err){alert("Помилка галереї: "+(err.message||err))}finally{b.disabled=false}});
+productForm.addEventListener("submit",async e=>{e.preventDefault();productMessage.textContent="Зберігаємо товар…";let fd=new FormData(productForm),btn=productForm.querySelector('button[type="submit"]');btn.disabled=true;try{let payload={name:String(fd.get("name")).trim(),description:String(fd.get("description")||"").trim(),price:Number(fd.get("price")),category:String(fd.get("category")||"").trim(),available:fd.get("available")==="on",image_url:editingImageUrl},old=String(fd.get("id")||""),pid=old;if(old){let r=await client.from("products").update(payload).eq("id",old);if(r.error)throw r.error}else{let r=await client.from("products").insert(payload).select("id").single();if(r.error)throw r.error;pid=r.data.id;productForm.elements.id.value=pid}activeProductId=pid;let files=Array.from(fd.getAll("media")).filter(f=>f&&f.size);for(let file of files){productMessage.textContent="Завантажуємо "+file.name;let row=await uploadFile(file,pid),r=await client.from("product_media").insert(row);if(r.error)throw r.error;currentMedia.push(row);if(row.media_type==="image"&&!editingImageUrl){editingImageUrl=row.url;let x=await client.from("products").update({image_url:row.url}).eq("id",pid);if(x.error)throw x.error;await client.from("product_media").update({is_primary:true}).eq("product_id",pid).eq("url",row.url)}}productMessage.textContent="Товар збережено.";productForm.elements.media.value="";document.querySelector("#product-form-title").textContent="Редагувати товар";await loadMedia(pid);await loadProducts()}catch(err){productMessage.textContent="Помилка: "+(err.message||"не вдалося зберегти товар")}finally{btn.disabled=false}});
+async function deleteProduct(id){if(!confirm("Видалити цей товар?"))return;let {error}=await client.from("products").delete().eq("id",id);if(error)alert("Не вдалося видалити товар. Перевір права адміністратора.");await loadProducts()}
+async function loadProducts(){adminProducts.innerHTML='<p class="muted">Завантаження…</p>';let {data,error}=await client.from("products").select("*").order("created_at",{ascending:false});if(error){adminProducts.innerHTML='<p class="message">Не вдалося завантажити товари. Перевірте права адміністратора.</p>';return}if(!data?.length){adminProducts.innerHTML='<p class="muted">Товарів поки немає. Натисніть «Додати товар».</p>';return}adminProducts.innerHTML=data.map(p=>`<div class="admin-product">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'<div class="admin-thumb">Фото</div>'}<div class="admin-product-info"><strong>${esc(p.name)}</strong><small>${money(p.price)} · ${p.available?"В наявності":"Немає в наявності"}</small></div><button class="secondary-button" data-edit="${esc(p.id)}" type="button">Змінити</button><button class="text-button danger" data-delete="${esc(p.id)}" type="button">Видалити</button></div>`).join("");adminProducts.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openForm(data.find(p=>p.id===b.dataset.edit))));adminProducts.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteProduct(b.dataset.delete)))}
 checkSession();

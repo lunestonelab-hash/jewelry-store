@@ -46,11 +46,12 @@ function renderProducts() {
   }
   productList.innerHTML = list.map(p => `
     <article class="product-card">
-      ${p.image_url ? `<img class="product-image" src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`
-        : '<div class="product-image image-placeholder">Фото товару</div>'}
+      <a class="product-detail-link product-image-link" href="product.html?id=${encodeURIComponent(p.id)}" aria-label="Переглянути ${esc(p.name)}">
+        ${p.image_url ? `<img class="product-image" src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="product-image image-placeholder">Фото товару</div>'}
+      </a>
       <div class="product-info">
         <p class="category">${esc(p.category || "Прикраси")}</p>
-        <h3>${esc(p.name)}</h3>
+        <h3><a class="product-detail-link" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
         <p class="product-description">${esc(p.description || "")}</p>
         <p class="product-price">${money(Number(p.price))}</p>
         <button class="primary-button" data-add="${esc(p.id)}" type="button">Додати в кошик</button>

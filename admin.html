@@ -48,8 +48,9 @@
             <label>Ціна, грн<input name="price" type="number" min="0" step="1" required></label>
             <label>Категорія<input name="category" maxlength="80" placeholder="Наприклад, намиста"></label>
           </div>
-          <label>Фотографія<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
-          <p class="muted small">Формати JPG, PNG або WebP. Рекомендовано до 5 МБ.</p>
+          <label>Фото та відео товару<input name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple></label>
+          <p class="muted small">Кілька фото та коротких відео. Фото до 5 МБ, відео MP4/WebM до 30 МБ кожне.</p>
+          <div id="product-media-manager" class="media-manager"><p class="muted small">Спочатку збережіть товар.</p></div>
           <label class="checkbox-label"><input name="available" type="checkbox" checked> Є в наявності</label>
           <div class="button-row">
             <button class="primary-button" type="submit">Зберегти товар</button>
